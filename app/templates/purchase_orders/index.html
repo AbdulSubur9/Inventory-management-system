@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Orders - Restaurant Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Purchase Orders</h2>
+        <p class="text-muted">Manage purchase orders and receiving</p>
+    </div>
+    <div class="col-auto">
+        {% if current_user.can_edit() %}
+        <a href="{{ url_for('purchase_orders.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>New Purchase Order
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Draft</h5>
+                <h3>{{ orders.items|selectattr('status', 'equalto', 'draft')|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Sent</h5>
+                <h3>{{ orders.items|selectattr('status', 'equalto', 'sent')|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h5>Pending</h5>
+                <h3>{{ orders.items|selectattr('status', 'equalto', 'confirmed')|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Received</h5>
+                <h3>{{ orders.items|selectattr('status', 'equalto', 'received')|list|length }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Purchase Orders Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>PO Number</th>
+                        <th>Supplier</th>
+                        <th>Order Date</th>
+                        <th>Expected Delivery</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for po in orders.items %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('purchase_orders.view', po_id=po.id) }}">{{ po.po_number }}</a>
+                        </td>
+                        <td>{{ po.supplier.name }}</td>
+                        <td>{{ po.order_date.strftime('%Y-%m-%d') if po.order_date else '-' }}</td>
+                        <td>{{ po.expected_delivery.strftime('%Y-%m-%d') if po.expected_delivery else '-' }}</td>
+                        <td>
+                            <span class="badge bg-{% if po.status == 'received' %}success{% elif po.status == 'cancelled' %}secondary{% elif po.status == 'draft' %}warning{% else %}info{% endif %}">
+                                {{ po.status }}
+                            </span>
+                        </td>
+                        <td>{{ (po.total_amount or 0)|format_ghs }}</td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('purchase_orders.view', po_id=po.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.can_edit() and po.status in ['draft', 'sent'] %}
+                                <a href="{{ url_for('purchase_orders.edit', po_id=po.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No purchase orders found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

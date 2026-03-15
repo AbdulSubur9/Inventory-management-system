@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Add Item - Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Add New Item</h2>
+        <p class="text-muted">Create a new inventory item</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Item Name *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">SKU Code</label>
+                            <input type="text" name="code" class="form-control" placeholder="e.g., ITM001">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Barcode</label>
+                            <input type="text" name="barcode" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Category *</label>
+                            <select name="category_id" class="form-select" required>
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Unit of Measurement *</label>
+                            <select name="unit_id" class="form-select" required>
+                                <option value="">Select Unit</option>
+                                {% for unit in units %}
+                                <option value="{{ unit.id }}">{{ unit.name }} ({{ unit.abbreviation }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Storage Location</label>
+                            <select name="storage_location_id" class="form-select">
+                                <option value="">Select Location</option>
+                                {% for loc in locations %}
+                                <option value="{{ loc.id }}">{{ loc.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Current Quantity</label>
+                            <input type="number" name="current_quantity" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Reorder Level</label>
+                            <input type="number" name="reorder_level" class="form-control" step="0.01" value="10">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Maximum Level</label>
+                            <input type="number" name="maximum_level" class="form-control" step="0.01" value="50">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Unit Price (GHS)</label>
+                            <input type="number" name="unit_price" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Selling Price (GHS)</label>
+                            <input type="number" name="selling_price" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Preferred Supplier</label>
+                            <select name="preferred_supplier_id" class="form-select">
+                                <option value="">Select Supplier</option>
+                                {% for sup in suppliers %}
+                                <option value="{{ sup.id }}">{{ sup.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="date" name="expiry_date" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Batch Number</label>
+                            <input type="text" name="batch_number" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Lot Number</label>
+                            <input type="text" name="lot_number" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input type="checkbox" name="is_tracked" class="form-check-input" id="is_tracked" checked>
+                                <label class="form-check-label" for="is_tracked">Track Quantity</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input type="checkbox" name="is_perishable" class="form-check-input" id="is_perishable">
+                                <label class="form-check-label" for="is_perishable">Perishable Item</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Create Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

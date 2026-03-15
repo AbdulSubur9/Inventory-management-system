@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers - Restaurant Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Suppliers</h2>
+        <p class="text-muted">Manage your suppliers</p>
+    </div>
+    <div class="col-auto">
+        {% if current_user.can_edit() %}
+        <a href="{{ url_for('suppliers.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Add Supplier
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search suppliers..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="rating" class="form-select">
+                    <option value="">All Ratings</option>
+                    <option value="5" {% if selected_rating == '5' %}selected{% endif %}>5 Stars</option>
+                    <option value="4" {% if selected_rating == '4' %}selected{% endif %}>4+ Stars</option>
+                    <option value="3" {% if selected_rating == '3' %}selected{% endif %}>3+ Stars</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-secondary me-2">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Suppliers Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Contact Person</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>Rating</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supplier in suppliers.items %}
+                    <tr>
+                        <td>{{ supplier.code }}</td>
+                        <td>
+                            <a href="{{ url_for('suppliers.view', supplier_id=supplier.id) }}">{{ supplier.name }}</a>
+                        </td>
+                        <td>{{ supplier.contact_person or '-' }}</td>
+                        <td>{{ supplier.phone or '-' }}</td>
+                        <td>{{ supplier.city or '-' }}</td>
+                        <td>
+                            {% for i in range(supplier.rating) %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {% endfor %}
+                            {% for i in range(5 - supplier.rating) %}
+                            <i class="bi bi-star text-muted"></i>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('suppliers.view', supplier_id=supplier.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.can_edit() %}
+                                <a href="{{ url_for('suppliers.edit', supplier_id=supplier.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No suppliers found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if suppliers.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if suppliers.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('suppliers.index', page=suppliers.prev_num, search=search) }}">Previous</a>
+                </li>
+                {% endif %}
+                {% for page_num in suppliers.iter_pages(left_edge=1, right_edge=1) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == suppliers.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('suppliers.index', page=page_num, search=search) }}">{{ page_num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                {% if suppliers.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('suppliers.index', page=suppliers.next_num, search=search) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

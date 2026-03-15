@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - Restaurant Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Inventory</h2>
+        <p class="text-muted">Manage your inventory items</p>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('inventory.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Add Item
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Search items..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="location" class="form-select">
+                    <option value="">All Locations</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc.id }}" {% if selected_location == loc.id|string %}selected{% endif %}>{{ loc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="low_stock" {% if selected_status == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                    <option value="out_of_stock" {% if selected_status == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-secondary me-2">
+                    <i class="bi bi-search"></i> Search
+                </button>
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Inventory Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total Value</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items.items %}
+                    <tr>
+                        <td>{{ item.code or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('inventory.view', item_id=item.id) }}">{{ item.name }}</a>
+                        </td>
+                        <td>{{ item.category.name if item.category else '-' }}</td>
+                        <td>
+                            <span class="{% if item.is_low_stock %}text-danger fw-bold{% endif %}">
+                                {{ item.current_quantity }}
+                            </span>
+                            {{ item.unit.abbreviation if item.unit else '' }}
+                        </td>
+                        <td>{{ item.unit_price|format_ghs }}</td>
+                        <td>{{ item.total_value|format_ghs }}</td>
+                        <td>{{ item.storage_location.name if item.storage_location else '-' }}</td>
+                        <td>
+                            {% if item.current_quantity <= 0 %}
+                            <span class="badge bg-danger">Out of Stock</span>
+                            {% elif item.is_low_stock %}
+                            <span class="badge bg-warning text-dark">Low Stock</span>
+                            {% elif item.is_near_expiry %}
+                            <span class="badge bg-warning text-dark">Near Expiry</span>
+                            {% else %}
+                            <span class="badge bg-success">OK</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('inventory.view', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.can_edit() %}
+                                <a href="{{ url_for('inventory.edit', item_id=item.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            No inventory items found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if items.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if items.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('inventory.index', page=items.prev_num, search=search, category=selected_category, location=selected_location, status=selected_status) }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in items.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == items.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('inventory.index', page=page_num, search=search, category=selected_category, location=selected_location, status=selected_status) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if items.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('inventory.index', page=items.next_num, search=search, category=selected_category, location=selected_location, status=selected_status) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Restaurant Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Dashboard</h2>
+        <p class="text-muted">Welcome to your Inventory Management System</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Items</h6>
+                        <h2 class="card-title mb-0">{{ total_items }}</h2>
+                    </div>
+                    <div class="fs-1 opacity-75">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Inventory Value</h6>
+                        <h2 class="card-title mb-0">{{ total_value|format_ghs }}</h2>
+                    </div>
+                    <div class="fs-1 opacity-75">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Low Stock</h6>
+                        <h2 class="card-title mb-0">{{ low_stock_count }}</h2>
+                    </div>
+                    <div class="fs-1 opacity-75">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Near Expiry</h6>
+                        <h2 class="card-title mb-0">{{ near_expiry_count }}</h2>
+                    </div>
+                    <div class="fs-1 opacity-75">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts Section -->
+{% if low_stock_count > 0 or near_expiry_count > 0 %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h5><i class="bi bi-exclamation-triangle me-2"></i>Attention Required</h5>
+            <div class="row">
+                {% if low_stock_count > 0 %}
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Low Stock Items:</strong> {{ low_stock_count }}</p>
+                    <a href="{{ url_for('inventory.index', low_stock='true') }}" class="btn btn-sm btn-warning">View Low Stock</a>
+                </div>
+                {% endif %}
+                {% if near_expiry_count > 0 %}
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Near Expiry Items:</strong> {{ near_expiry_count }}</p>
+                    <a href="{{ url_for('inventory.index', near_expiry='true') }}" class="btn btn-sm btn-danger">View Expiring</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('inventory.create') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-plus-circle me-2"></i>Add Item
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('purchase_orders.create') }}" class="btn btn-outline-success w-100">
+                            <i class="bi bi-cart-plus me-2"></i>New Purchase Order
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('recipes.create') }}" class="btn btn-outline-info w-100">
+                            <i class="bi bi-book-plus me-2"></i>Add Recipe
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('reports.inventory_valuation') }}" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-file-earmark-text me-2"></i>View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity and Pending POs -->
+<div class="row">
+    <!-- Recent Transactions -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
+            </div>
+            <div class="card-body">
+                {% if today_transactions %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Type</th>
+                                <th>Qty</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in today_transactions %}
+                            <tr>
+                                <td>{{ t.item.name }}</td>
+                                <td>
+                                    <span class="badge bg-{% if t.transaction_type == 'purchase' %}success{% elif t.transaction_type == 'usage' %}info{% elif t.transaction_type == 'waste' %}danger{% else %}secondary{% endif %}">
+                                        {{ t.transaction_type }}
+                                    </span>
+                                </td>
+                                <td>{{ t.quantity }}</td>
+                                <td>{{ t.created_at.strftime('%H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No transactions today</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Purchase Orders -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-cart me-2"></i>Pending Purchase Orders</h5>
+            </div>
+            <div class="card-body">
+                {% if pending_pos %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>PO #</th>
+                                <th>Supplier</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for po in pending_pos %}
+                            <tr>
+                                <td><a href="{{ url_for('purchase_orders.view', po_id=po.id) }}">{{ po.po_number }}</a></td>
+                                <td>{{ po.supplier.name }}</td>
+                                <td>
+                                    <span class="badge bg-{% if po.status == 'confirmed' %}success{% elif po.status == 'sent' %}info{% else %}warning{% endif %}">
+                                        {{ po.status }}
+                                    </span>
+                                </td>
+                                <td>{{ po.order_date.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No pending orders</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Items Preview -->
+{% if low_stock_items %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Low Stock Items</h5>
+                <a href="{{ url_for('inventory.index', low_stock='true') }}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Current Qty</th>
+                                <th>Reorder Level</th>
+                                <th>Unit</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in low_stock_items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td class="text-danger">{{ item.current_quantity }}</td>
+                                <td>{{ item.reorder_level }}</td>
+                                <td>{{ item.unit.abbreviation if item.unit else '-' }}</td>
+                                <td>
+                                    <a href="{{ url_for('inventory.view', item_id=item.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

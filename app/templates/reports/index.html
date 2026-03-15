@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Restaurant Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Reports & Analytics</h2>
+        <p class="text-muted">Generate and view various reports</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Inventory Reports -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Inventory Reports</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.inventory_valuation') }}">Inventory Valuation</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.low_stock') }}">Low Stock Report</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.expiry') }}">Expiry Report</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Usage Reports -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Usage & Waste Reports</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.usage') }}">Usage Report</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.waste') }}">Waste Report</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Purchase Reports -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-cart me-2"></i>Purchase Reports</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.purchases') }}">Purchase Summary</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.supplier_performance') }}">Supplier Performance</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recipe Reports -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-book-recipe me-2"></i>Recipe Reports</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('reports.recipe_costing') }}">Recipe Costing</a>
+                        <span class="badge bg-secondary rounded-pill"><i class="bi bi-chevron-right"></i></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-download me-2"></i>Export Data</h5>
+            </div>
+            <div class="card-body">
+                <p>Export inventory data to CSV format:</p>
+                <a href="{{ url_for('inventory.export_inventory') }}" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Inventory
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

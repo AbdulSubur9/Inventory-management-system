@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Recipes - Restaurant Inventory{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="fw-bold">Recipes</h2>
+        <p class="text-muted">Manage recipes and menu costing</p>
+    </div>
+    <div class="col-auto">
+        {% if current_user.can_edit() %}
+        <a href="{{ url_for('recipes.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Add Recipe
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search recipes..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="Appetizer" {% if selected_category == 'Appetizer' %}selected{% endif %}>Appetizer</option>
+                    <option value="Main" {% if selected_category == 'Main' %}selected{% endif %}>Main</option>
+                    <option value="Side" {% if selected_category == 'Side' %}selected{% endif %}>Side</option>
+                    <option value="Dessert" {% if selected_category == 'Dessert' %}selected{% endif %}>Dessert</option>
+                    <option value="Beverage" {% if selected_category == 'Beverage' %}selected{% endif %}>Beverage</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-secondary me-2">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Recipes Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Yield</th>
+                        <th>Cost</th>
+                        <th>Price</th>
+                        <th>Food Cost %</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for recipe in recipes.items %}
+                    <tr>
+                        <td>{{ recipe.code }}</td>
+                        <td>
+                            <a href="{{ url_for('recipes.view', recipe_id=recipe.id) }}">{{ recipe.name }}</a>
+                        </td>
+                        <td>{{ recipe.category or '-' }}</td>
+                        <td>{{ recipe.yield_quantity }} {{ recipe.yield_unit }}</td>
+                        <td>{{ recipe.total_cost|format_ghs }}</td>
+                        <td>{{ recipe.selling_price|format_ghs }}</td>
+                        <td>
+                            {% if recipe.selling_price and recipe.selling_price > 0 %}
+                            {{ recipe.food_cost_percent|round(1) }}%
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if recipe.is_available %}
+                            <span class="badge bg-success">Available</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Unavailable</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('recipes.view', recipe_id=recipe.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.can_edit() %}
+                                <a href="{{ url_for('recipes.edit', recipe_id=recipe.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            No recipes found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if recipes.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if recipes.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('recipes.index', page=recipes.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+                {% for page_num in recipes.iter_pages(left_edge=1, right_edge=1) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == recipes.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('recipes.index', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                {% if recipes.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('recipes.index', page=recipes.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
