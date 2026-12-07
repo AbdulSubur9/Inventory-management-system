@@ -11,12 +11,13 @@ from flask_bcrypt import Bcrypt
 from flask_limiter import Limiter
 from flask_cors import CORS
 from config import config
+from flask_limiter.util import get_remote_address
 
 # Initialize extensions
 login_manager = LoginManager()
 csrf = CSRFProtect()
 bcrypt = Bcrypt()
-limiter = Limiter()
+limiter = Limiter(key_func=get_remote_address)
 
 
 def create_app(config_name=None):
